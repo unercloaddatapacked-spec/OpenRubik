@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -142,10 +142,10 @@ input[type=range]{accent-color:var(--accent)}
 <body>
 <div class="topbar">
 <nav class="tabs" id="tabs">
-  <button data-tab="solver" class="on">Сборщик</button>
-  <button data-tab="scrambler">Перемешивание</button>
+  <button data-tab="solver" class="on">Solver</button>
+  <button data-tab="scrambler">Scrambler</button>
 </nav>
-<button class="themesw" id="theme" data-n="3" role="switch" aria-checked="false" aria-label="Тема: светлая или тёмная" title="Светлая / тёмная тема"><span class="tk"><span class="sun-w"><svg viewBox="-15 -15 30 30" aria-hidden="true"><defs><radialGradient id="sg" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#fff2a8"/><stop offset=".55" stop-color="#ffc83a"/><stop offset="1" stop-color="#ff9514"/></radialGradient><radialGradient id="sgl"><stop offset="0" stop-color="#ffd24d" stop-opacity=".6"/><stop offset="1" stop-color="#ffd24d" stop-opacity="0"/></radialGradient></defs><circle class="glow" r="14" fill="url(#sgl)"/><g class="rays" stroke="#ffb52e" stroke-linecap="round" fill="none"><path stroke-width="1.8" d="M0-8.8V-11.8M0 8.8V11.8M-8.8 0H-11.8M8.8 0H11.8"/><path stroke-width="1.5" d="M6.2-6.2L8.1-8.1M-6.2 6.2L-8.1 8.1M6.2 6.2L8.1 8.1M-6.2-6.2L-8.1-8.1"/></g><circle r="5.6" fill="url(#sg)"/></svg></span><span class="moon-w"><svg viewBox="-15 -15 30 30" aria-hidden="true"><defs><linearGradient id="mg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffbe6"/><stop offset="1" stop-color="#bfcbea"/></linearGradient><mask id="mm"><rect x="-15" y="-15" width="30" height="30" fill="#fff"/><circle cx="4" cy="-3" r="6.2" fill="#000"/></mask></defs><circle r="7.6" fill="url(#mg)" mask="url(#mm)"/><g transform="translate(8.5 -8)"><path class="star" fill="#dfe8ff" d="M0-2.4L.6-.6 2.4 0 .6.6 0 2.4-.6.6-2.4 0-.6-.6z"/></g><g transform="translate(9 7)"><path class="star s2" fill="#dfe8ff" d="M0-1.8L.45-.45 1.8 0 .45.45 0 1.8-.45.45-1.8 0-.45-.45z"/></g><g transform="translate(-9 8.5)"><path class="star s3" fill="#dfe8ff" d="M0-1.5L.4-.4 1.5 0 .4.4 0 1.5-.4.4-1.5 0-.4-.4z"/></g></svg></span></span><span class="knob"><span class="mc"><i class="t"></i><i class="b"></i><i class="f"></i><i class="k"></i><i class="r"></i><i class="l"></i></span></span></button>
+<button class="themesw" id="theme" data-n="3" role="switch" aria-checked="false" aria-label="Theme: light or dark" title="Light / dark theme"><span class="tk"><span class="sun-w"><svg viewBox="-15 -15 30 30" aria-hidden="true"><defs><radialGradient id="sg" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#fff2a8"/><stop offset=".55" stop-color="#ffc83a"/><stop offset="1" stop-color="#ff9514"/></radialGradient><radialGradient id="sgl"><stop offset="0" stop-color="#ffd24d" stop-opacity=".6"/><stop offset="1" stop-color="#ffd24d" stop-opacity="0"/></radialGradient></defs><circle class="glow" r="14" fill="url(#sgl)"/><g class="rays" stroke="#ffb52e" stroke-linecap="round" fill="none"><path stroke-width="1.8" d="M0-8.8V-11.8M0 8.8V11.8M-8.8 0H-11.8M8.8 0H11.8"/><path stroke-width="1.5" d="M6.2-6.2L8.1-8.1M-6.2 6.2L-8.1 8.1M6.2 6.2L8.1 8.1M-6.2-6.2L-8.1-8.1"/></g><circle r="5.6" fill="url(#sg)"/></svg></span><span class="moon-w"><svg viewBox="-15 -15 30 30" aria-hidden="true"><defs><linearGradient id="mg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffbe6"/><stop offset="1" stop-color="#bfcbea"/></linearGradient><mask id="mm"><rect x="-15" y="-15" width="30" height="30" fill="#fff"/><circle cx="4" cy="-3" r="6.2" fill="#000"/></mask></defs><circle r="7.6" fill="url(#mg)" mask="url(#mm)"/><g transform="translate(8.5 -8)"><path class="star" fill="#dfe8ff" d="M0-2.4L.6-.6 2.4 0 .6.6 0 2.4-.6.6-2.4 0-.6-.6z"/></g><g transform="translate(9 7)"><path class="star s2" fill="#dfe8ff" d="M0-1.8L.45-.45 1.8 0 .45.45 0 1.8-.45.45-1.8 0-.45-.45z"/></g><g transform="translate(-9 8.5)"><path class="star s3" fill="#dfe8ff" d="M0-1.5L.4-.4 1.5 0 .4.4 0 1.5-.4.4-1.5 0-.4-.4z"/></g></svg></span></span><span class="knob"><span class="mc"><i class="t"></i><i class="b"></i><i class="f"></i><i class="k"></i><i class="r"></i><i class="l"></i></span></span></button>
 </div>
 <main>
 <section id="tab-solver" class="tab on">
@@ -161,22 +161,22 @@ input[type=range]{accent-color:var(--accent)}
         <div class="mvpad">
           <div class="mvrow" id="s-mv1"></div>
           <div class="mvrow" id="s-mv2"></div>
-          <div class="algrow"><input id="s-alg" class="inp grow" placeholder="Алгоритм, например F R2 U'" spellcheck="false" autocomplete="off"><button class="btn sq" id="s-algok">OK</button></div>
+          <div class="algrow"><input id="s-alg" class="inp grow" placeholder="Algorithm, e.g. F R2 U'" spellcheck="false" autocomplete="off"><button class="btn sq" id="s-algok">OK</button></div>
         </div>
       </div>
       <div class="row">
-        <button class="btn" id="s-blank">Очистить</button>
-        <button class="btn" id="s-reset">Сброс</button>
-        <button class="btn" id="s-scr">Перемешать</button>
-        <button class="btn dis" id="s-undo">Отмена</button>
-        <button class="btn primary" id="s-solve">Собрать</button>
+        <button class="btn" id="s-blank">Clear</button>
+        <button class="btn" id="s-reset">Reset</button>
+        <button class="btn" id="s-scr">Scramble</button>
+        <button class="btn dis" id="s-undo">Undo</button>
+        <button class="btn primary" id="s-solve">Solve</button>
       </div>
     </div>
     <div id="s-sol" hidden>
       <div class="soltitle" id="s-soltitle"></div>
       <div class="chips" id="s-chips"></div>
       <div id="s-player"></div>
-      <div class="row"><button class="btn primary" id="s-back">Назад</button></div>
+      <div class="row"><button class="btn primary" id="s-back">Back</button></div>
     </div>
     <div class="err" id="s-msg"></div>
   </div>
@@ -190,10 +190,10 @@ input[type=range]{accent-color:var(--accent)}
   </div>
   <div class="low">
     <div class="row" style="gap:28px">
-      <div class="grp"><div class="lbl"><span>Ходов</span><b id="m-lenv">25</b></div><input type="range" id="m-len" min="8" max="30" value="25"></div>
-      <button class="btn primary" id="m-go">Перемешать</button>
-      <button class="btn" id="m-reset">Собранный</button>
-      <button class="btn" id="m-send">В сборщик</button>
+      <div class="grp"><div class="lbl"><span>Moves</span><b id="m-lenv">25</b></div><input type="range" id="m-len" min="8" max="30" value="25"></div>
+      <button class="btn primary" id="m-go">Scramble</button>
+      <button class="btn" id="m-reset">Solved</button>
+      <button class="btn" id="m-send">To solver</button>
     </div>
     <div class="out" id="m-out" hidden></div>
     <div class="chips" id="m-chips" hidden></div>
@@ -268,7 +268,7 @@ function moveInfo(N,tok){
 }
 function movePerm(N,tok){
   const info=moveInfo(N,tok);
-  if(!info)throw new Error('Неизвестный ход: '+tok);
+  if(!info)throw new Error('Unknown move: '+tok);
   const key=N+'|'+info.name;
   if(PERM[key])return PERM[key];
   const g=geo(N),dest=new Array(g.total);
@@ -301,7 +301,7 @@ function parseAlg(N,str){
   const moves=[];
   for(const t of toks){
     const t2=t.replace(/2'|'2/,'2'),info=moveInfo(N,t2);
-    if(!info)return {error:'Неизвестный ход: '+t};
+    if(!info)return {error:'Unknown move: '+t};
     moves.push(info.name);
   }
   return {moves:moves};
@@ -319,16 +319,16 @@ function parseCorners(f){
   for(let i=0;i<8;i++){
     let ori=0;
     for(;ori<3;ori++){const v=f[CF[i][ori]];if(v===0||v===3)break;}
-    if(ori===3)return {err:'На одном из углов нет белого или жёлтого стикера.'};
+    if(ori===3)return {err:'One of the corners has no white or yellow sticker.'};
     const c0=f[CF[i][ori]],c1=f[CF[i][(ori+1)%3]],c2=f[CF[i][(ori+2)%3]];
     let j=0;
     for(;j<8;j++)if(CC[j][0]===c0&&CC[j][1]===c1&&CC[j][2]===c2)break;
-    if(j===8)return {err:'На одном из углов невозможное сочетание цветов.'};
+    if(j===8)return {err:'One of the corners has an impossible color combination.'};
     cp[i]=j;co[i]=ori;
   }
-  if(new Set(cp).size!==8)return {err:'Два угла получились одинаковыми — проверьте цвета.'};
+  if(new Set(cp).size!==8)return {err:'Two corners came out identical — check the colors.'};
   let s=0;for(const o of co)s+=o;
-  if(s%3)return {err:'Один угол закрашен в неверной скрутке: цвета на нём идут в обратном порядке. Проверьте углы.'};
+  if(s%3)return {err:'One corner is colored with the wrong twist: its colors go in the reverse order. Check the corners.'};
   return {cp:cp,co:co};
 }
 function toCubie(f){
@@ -341,12 +341,12 @@ function toCubie(f){
       if(f[EF[i][0]]===EC[j][0]&&f[EF[i][1]]===EC[j][1]){ep[i]=j;eo[i]=0;ok=true;break;}
       if(f[EF[i][0]]===EC[j][1]&&f[EF[i][1]]===EC[j][0]){ep[i]=j;eo[i]=1;ok=true;break;}
     }
-    if(!ok)return {err:'На одном из рёбер невозможное сочетание цветов.'};
+    if(!ok)return {err:'One of the edges has an impossible color combination.'};
   }
-  if(new Set(ep).size!==12)return {err:'Два ребра получились одинаковыми — проверьте цвета.'};
+  if(new Set(ep).size!==12)return {err:'Two edges came out identical — check the colors.'};
   let s=0;for(const o of eo)s+=o;
-  if(s%2)return {err:'Одно ребро закрашено наоборот: его два цвета поменяны местами. Проверьте рёбра.'};
-  if(parity(c.cp)!==parity(ep))return {err:'Два угла или два ребра закрашены поменянными местами (чётность). Проверьте, не перепутаны ли две детали.'};
+  if(s%2)return {err:'One edge is colored backwards: its two colors are swapped. Check the edges.'};
+  if(parity(c.cp)!==parity(ep))return {err:'Two corners or two edges are swapped (parity). Check whether two pieces got mixed up.'};
   return {cp:c.cp,co:c.co,ep:ep,eo:eo};
 }
 function fromCubie(c){
@@ -502,7 +502,7 @@ function solve3Cubie(c,timeMs,stopAt){
     path.length=0;
     if(p1(tw0,fl0,sl0,d1,-1))break;
   }
-  if(!best)throw new Error('Решение не найдено');
+  if(!best)throw new Error('No solution found');
   return best;
 }
 let T2=null;
@@ -555,7 +555,7 @@ function descend2(T,p,t){
       const np=T.pm[p*9+m],nt=T.tm[t*9+m],j=np*729+nt;
       if(T.dist[j]===d-1){ids.push(m);p=np;t=nt;idx=j;moved=true;break;}
     }
-    if(!moved)throw new Error('2×2: путь не найден');
+    if(!moved)throw new Error('2×2: path not found');
   }
   return ids;
 }
@@ -612,42 +612,42 @@ function solve2(state){
     }
     best=real;
   }
-  if(!best)return {ok:false,error:'Не удалось определить положение кубика.'};
+  if(!best)return {ok:false,error:'Could not determine the cube position.'};
   return {ok:true,moves:best};
 }
 const QUALITY={fast:[150,24],good:[1200,21],deep:[6000,19]};
 function validate3(s){
-  if(s.length!==54)return {err:'Неверный размер состояния.'};
+  if(s.length!==54)return {err:'Invalid state size.'};
   const cnt=[0,0,0,0,0,0];
-  for(const v of s){if(v<0)return {err:'Закрасьте все стикеры — на развёртке остались пустые.'};cnt[v]++;}
-  for(let k=0;k<6;k++)if(cnt[k]!==9)return {err:'Каждого цвета должно быть ровно по 9 стикеров.'};
-  for(let k=0;k<6;k++)if(s[k*9+4]!==k)return {err:'Центры должны стоять на своих местах.'};
+  for(const v of s){if(v<0)return {err:'Paint all stickers — some on the net are still empty.'};cnt[v]++;}
+  for(let k=0;k<6;k++)if(cnt[k]!==9)return {err:'Each color must have exactly 9 stickers.'};
+  for(let k=0;k<6;k++)if(s[k*9+4]!==k)return {err:'Centers must be in their places.'};
   const c=toCubie(s);
   if(c.err)return c;
   return {c:c};
 }
-const CN=['белый','красный','зелёный','жёлтый','оранжевый','синий'];
-const FN=['верх','право','перед','низ','лево','зад'];
+const CN=['white','red','green','yellow','orange','blue'];
+const FN=['up','right','front','down','left','back'];
 function liftBack(N,i){if(N===3)return i;const k=(i/9)|0,p=i%9,r=(p/3)|0,c=p%3;return k*4+(r>>1)*2+(c>>1);}
 function diagnose(N,s){
   const n2=N*N,bad=new Set(),msgs=[];
   const blank=[];
   for(let i=0;i<s.length;i++)if(s[i]<0)blank.push(i);
-  if(blank.length)return {msg:'Не закрашено стикеров: '+blank.length+'.',bad:blank};
+  if(blank.length)return {msg:'Unpainted stickers: '+blank.length+'.',bad:blank};
   const cnt=[0,0,0,0,0,0];
   for(const v of s)cnt[v]++;
   const cm=[];
   for(let k=0;k<6;k++)if(cnt[k]!==n2){
-    cm.push(CN[k]+': '+cnt[k]+' из '+n2);
+    cm.push(CN[k]+': '+cnt[k]+' of '+n2);
     if(cnt[k]>n2){
       const off=[],all=[];
       for(let i=0;i<s.length;i++)if(s[i]===k){all.push(i);if(((i/n2)|0)!==k)off.push(i);}
       (off.length?off:all).forEach(function(i){bad.add(i);});
     }
   }
-  if(cm.length)return {msg:'Неверное число стикеров. '+cm.join('; ')+'.',bad:Array.from(bad)};
+  if(cm.length)return {msg:'Wrong number of stickers. '+cm.join('; ')+'.',bad:Array.from(bad)};
   if(N===3){
-    for(let k=0;k<6;k++)if(s[k*9+4]!==k){bad.add(k*9+4);msgs.push('Центр грани «'+FN[k]+'» должен быть '+CN[k]+'.');}
+    for(let k=0;k<6;k++)if(s[k*9+4]!==k){bad.add(k*9+4);msgs.push('The center of the '+FN[k]+' face must be '+CN[k]+'.');}
     if(msgs.length)return {msg:msgs.join('\n'),bad:Array.from(bad)};
   }
   const f=N===3?s:lift2(s);
@@ -662,7 +662,7 @@ function diagnose(N,s){
       for(let q=0;q<8;q++)if(CC[q][0]===a&&CC[q][1]===b&&CC[q][2]===c){j=q;break;}
     }
     if(j<0){
-      msgs.push('Угол '+name+' ('+cols.map(function(c){return CN[c];}).join(', ')+'): такого угла не бывает.');
+      msgs.push('Corner '+name+' ('+cols.map(function(c){return CN[c];}).join(', ')+'): no such corner exists.');
       idx.forEach(function(x){bad.add(liftBack(N,x));});
       continue;
     }
@@ -670,7 +670,7 @@ function diagnose(N,s){
   }
   for(const j in seenC)if(seenC[j].length>1){
     const names=seenC[j].map(function(i){return CF[i].map(function(x){return FN[(x/9)|0];}).join('-');});
-    msgs.push('Угол '+CC[j].map(function(c){return CN[c];}).join('-')+' встречается дважды: '+names.join(' и ')+'.');
+    msgs.push('Corner '+CC[j].map(function(c){return CN[c];}).join('-')+' appears twice: '+names.join(' and ')+'.');
     seenC[j].forEach(function(i){CF[i].forEach(function(x){bad.add(liftBack(N,x));});});
   }
   if(N===3){
@@ -680,7 +680,7 @@ function diagnose(N,s){
       let j=-1;
       for(let q=0;q<12;q++)if((EC[q][0]===a&&EC[q][1]===b)||(EC[q][0]===b&&EC[q][1]===a)){j=q;break;}
       if(j<0){
-        msgs.push('Ребро '+name+' ('+CN[a]+', '+CN[b]+'): такого ребра не бывает.');
+        msgs.push('Edge '+name+' ('+CN[a]+', '+CN[b]+'): no such edge exists.');
         idx.forEach(function(x){bad.add(x);});
         continue;
       }
@@ -688,7 +688,7 @@ function diagnose(N,s){
     }
     for(const j in seenE)if(seenE[j].length>1){
       const names=seenE[j].map(function(i){return EF[i].map(function(x){return FN[(x/9)|0];}).join('-');});
-      msgs.push('Ребро '+EC[j].map(function(c){return CN[c];}).join('-')+' встречается дважды: '+names.join(' и ')+'.');
+      msgs.push('Edge '+EC[j].map(function(c){return CN[c];}).join('-')+' appears twice: '+names.join(' and ')+'.');
       seenE[j].forEach(function(i){EF[i].forEach(function(x){bad.add(x);});});
     }
   }
@@ -845,9 +845,9 @@ async function copyText(t){
   try{await navigator.clipboard.writeText(t);return true;}
   catch(e){const ta=el('textarea');ta.value=t;document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy');}catch(_){}ta.remove();return ok;}
 }
-function plural(n){const a=n%10,b=n%100;if(a===1&&b!==11)return 'ход';if(a>=2&&a<=4&&(b<12||b>14))return 'хода';return 'ходов';}
+function plural(n){return n===1?'move':'moves';}
 
-const FNAME={U:'верх',D:'низ',L:'лево',R:'право',F:'перед',B:'зад'};
+const FNAME={U:'up',D:'down',L:'left',R:'right',F:'front',B:'back'};
 function moveIcon(name,N){
   const two=name.indexOf('2')>0,prime=name[name.length-1]==="'",U=name[0].toUpperCase();
   const t=N===2?14:9;
@@ -1067,13 +1067,13 @@ function makePlayer(p,view,getN){
   $(p+'-player').innerHTML=
     '<div class="row">'+
     '<div class="frac"><span id="'+p+'-cur">0</span><i></i><span id="'+p+'-tot">0</span></div>'+
-    '<button class="btn sq" id="'+p+'-rew" aria-label="В начало"></button>'+
+    '<button class="btn sq" id="'+p+'-rew" aria-label="To start"></button>'+
     '<button class="btn sq" id="'+p+'-prev">&lt;</button>'+
     '<button class="btn sq" id="'+p+'-next">&gt;</button>'+
-    '<button class="btn sq" id="'+p+'-play" aria-label="Пуск"></button>'+
-    '<button class="btn wide" id="'+p+'-rev">Обратно</button>'+
-    '<div class="speed"><input type="range" id="'+p+'-sp" min="0" max="2" step="0.05" value="0.6"><span id="'+p+'-spv">0.60 с/ход</span></div>'+
-    '<button class="btn" id="'+p+'-copy">Копировать</button></div>';
+    '<button class="btn sq" id="'+p+'-play" aria-label="Play"></button>'+
+    '<button class="btn wide" id="'+p+'-rev">Reverse</button>'+
+    '<div class="speed"><input type="range" id="'+p+'-sp" min="0" max="2" step="0.05" value="0.6"><span id="'+p+'-spv">0.60 s/move</span></div>'+
+    '<button class="btn" id="'+p+'-copy">Copy</button></div>';
   const c=function(s){return $(p+'-'+s);};
   const chipsBox=$(p==='s'?'s-chips':'m-chips');
   let moves=[],idx=0,start=null,startTag=null,dir=0,chips=[];
@@ -1120,8 +1120,8 @@ function makePlayer(p,view,getN){
   c('play').onclick=function(){run(1);};
   c('rev').onclick=function(){run(-1);};
   c('rew').onclick=function(){dir=0;view.setState(start,startTag);idx=0;upd();};
-  c('sp').oninput=function(){c('spv').textContent=(+this.value).toFixed(2)+' с/ход';};
-  c('copy').onclick=async function(){if(moves.length){const ok=await copyText(moves.join(' '));c('copy').textContent=ok?'Скопировано':'Ошибка';setTimeout(function(){c('copy').textContent='Копировать';},1200);}};
+  c('sp').oninput=function(){c('spv').textContent=(+this.value).toFixed(2)+' s/move';};
+  c('copy').onclick=async function(){if(moves.length){const ok=await copyText(moves.join(' '));c('copy').textContent=ok?'Copied':'Error';setTimeout(function(){c('copy').textContent='Copy';},1200);}};
   upd();
   return {
     load:function(mv,st,tag){dir=0;moves=mv.slice();start=st.slice();startTag=cloneTag(tag);idx=0;build();upd();},
@@ -1224,27 +1224,27 @@ const Solver=(function(){
       const r=await callEngine('scramble',[N,N===3?25:14]);
       $('s-alg').value=r.alg.join(' ');
       await view.seq(r.alg,60);
-    }catch(e){say(msg,'Ошибка: '+e.message);}
+    }catch(e){say(msg,'Error: '+e.message);}
     b.disabled=false;
   };
   $('s-solve').onclick=async function(){
     if(mode!=='edit'||solving)return;
     solving=true;const btn=$('s-solve');btn.disabled=true;
-    say(msg,'Поиск решения…','plain');
+    say(msg,'Searching for a solution…','plain');
     await view.idle();view.clearMarks();
     const s=view.state.slice(),tag=cloneTag(view.tag);
     try{
       const r=await callEngine('solve',[N,s,'good']);
       if(!r.ok){say(msg,r.error);if(r.bad&&r.bad.length)view.mark(r.bad);}
-      else if(!r.moves.length)say(msg,'Кубик уже собран','ok');
+      else if(!r.moves.length)say(msg,'The cube is already solved','ok');
       else enterSolution(s,tag,r.moves);
-    }catch(e){say(msg,'Ошибка сборщика: '+e.message);}
+    }catch(e){say(msg,'Solver error: '+e.message);}
     btn.disabled=false;solving=false;
   };
   function enterSolution(s,tag,moves){
     mode='sol';
     $('s-edit').hidden=true;$('s-sol').hidden=false;view.setEditable(false);
-    $('s-soltitle').textContent='Решение: '+moves.length+' '+plural(moves.length);
+    $('s-soltitle').textContent='Solution: '+moves.length+' '+plural(moves.length);
     player.load(moves,s,tag);say(msg,'');
   }
   function exitSolution(keepState){
@@ -1293,12 +1293,12 @@ const Scr=(function(){
       alg=r.alg;out.textContent=alg.join(' ');showBox(true);
       await view.idle();await view.setState(E.solvedState(N));
       player.load(alg,E.solvedState(N),view.defaultTag());
-    }catch(e){say(msg,'Ошибка: '+e.message);}
+    }catch(e){say(msg,'Error: '+e.message);}
     busy=false;$('m-go').disabled=false;
   };
   $('m-reset').onclick=function(){if(busy)return;player.stop();view.setState(E.solvedState(N));if(alg.length)player.load(alg,E.solvedState(N),view.defaultTag());};
   $('m-send').onclick=async function(){
-    if(!alg.length){say(msg,'Сначала перемешайте кубик');return;}
+    if(!alg.length){say(msg,'Scramble the cube first');return;}
     player.stop();await view.idle();
     const s0=E.solvedState(N);
     Solver.load(N,E.applyMoves(N,s0,alg),advanceTag(N,view.defaultTag(),alg));showTab('solver');
