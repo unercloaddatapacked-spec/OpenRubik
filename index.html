@@ -849,14 +849,18 @@ function plural(n){const a=n%10,b=n%100;if(a===1&&b!==11)return 'ход';if(a>=2
 
 const FNAME={U:'верх',D:'низ',L:'лево',R:'право',F:'перед',B:'зад'};
 function moveIcon(name,N){
-  const two=name.indexOf('2')>0,U=name[0].toUpperCase();
+  const two=name.indexOf('2')>0,prime=name[name.length-1]==="'",U=name[0].toUpperCase();
   const t=N===2?14:9;
   function sq(x,y,w,h){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="1.5" class="hl"/>';}
   let hl;
   if(U==='U')hl=sq(2,2,28,t);else if(U==='D')hl=sq(2,30-t,28,t);else if(U==='L')hl=sq(2,2,t,28);else if(U==='R')hl=sq(30-t,2,t,28);else hl=sq(2,2,28,28);
+  const dirs={U:'←',D:'→',L:'↓',R:'↑'},flip={'←':'→','→':'←','↑':'↓','↓':'↑'};
+  let g;
+  if(U==='F')g=prime?'↺':'↻';else if(U==='B')g=prime?'↻':'↺';else{g=dirs[U]||'↻';if(prime)g=flip[g];}
   const grid=N===2?'M16 2V30M2 16H30':'M11.3 2V30M20.7 2V30M2 11.3H30M2 20.7H30';
   return '<svg viewBox="0 0 32 32" width="34" height="34"><rect x="2" y="2" width="28" height="28" rx="2" class="gb"/>'+hl+
     '<path class="gl" d="'+grid+'"/>'+
+    '<text x="16" y="'+(N===2?'22':'23')+'" text-anchor="middle" class="gt">'+g+'</text>'+
     (two?'<text x="26" y="12" text-anchor="middle" class="g2">2</text>':'')+'</svg>';
 }
 function chipHTML(m,N){
