@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <link rel="icon" href="favicon.ico" type="image/x-icon">
 <title>Open Rubik</title>
 <style>
@@ -114,11 +114,13 @@ main{max-width:980px;margin:0 auto;padding:12px 16px 40px}
 .chip span{font-weight:900;font-size:13px;line-height:1.1}
 .chip small{font-size:10px;font-weight:700;color:var(--muted);line-height:1}
 .chip.done{opacity:.4}
+.gb.gbb{stroke:var(--ink);stroke-width:3}
 .chip.next{background:var(--surface);border-color:var(--accent)}
 .hl{fill:rgba(214,43,54,.32)}.gl{stroke:var(--grid);stroke-width:1;fill:none}.gb{fill:var(--surface);stroke:var(--grid)}
 .gt{font:bold 19px system-ui,sans-serif;fill:var(--arrow)}.g2{font:bold 12px system-ui,sans-serif;fill:var(--arrow)}
 .frac{display:flex;flex-direction:column;align-items:center;font-weight:800;font-size:14px;width:34px}
 .frac i{display:block;width:24px;height:2px;background:var(--ink);margin:1px 0}
+#s-back{font-size:16px;padding:9px 18px}
 .speed{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;width:250px}
 .speed input{width:140px;flex:none}
 .speed span{display:inline-block;width:86px;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -135,6 +137,56 @@ input[type=range]{accent-color:var(--accent)}
   .net.n3{--cell:21px}.net.n2{--cell:32px}.net{gap:5px}.nf{padding:3px;gap:3px}
   .stage{height:290px}
   .mvpad{width:100%}
+}
+@media(max-width:760px) and (pointer:coarse){
+  button,.pc,.chip{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  .topbar{padding:10px 12px 0}
+  .tabs button{padding:12px 18px;font-size:16px}
+  main{padding:8px 12px calc(96px + env(safe-area-inset-bottom))}
+  .top{height:auto;justify-content:center;margin:2px 0 8px}
+  .seg button{padding:10px 28px;font-size:16px}
+  .view{grid-template-columns:1fr;height:auto;gap:4px}
+  .netbox{height:auto}
+  .net.n3{--cell:min(34px,calc((100vw - 96px)/12))}
+  .net.n2{--cell:min(52px,calc((100vw - 83px)/8))}
+  .net{gap:5px}.nf{padding:3px;gap:3px;border-radius:6px}.nc{border-radius:4px}
+  .stage{height:290px;zoom:.8}
+  #tab-solver:has(#s-sol:not([hidden])) .netbox{display:none}
+  #tab-solver:has(#s-sol:not([hidden])) .stage{height:340px;zoom:1}
+  .low{display:flex;flex-direction:column}
+  .err{order:-1;max-width:none;width:100%;margin:6px 0;font-size:15px;min-height:0}
+  .err:empty{display:none}
+  .err:not(:empty){border:1px solid currentColor;border-radius:12px;padding:10px 12px;background:var(--surface);text-align:left}
+  .row{margin:8px 0}
+  .btn{padding:12px 6px;font-size:15px;border-radius:12px}
+  #s-edit>.row:first-child{flex-direction:column;align-items:stretch;gap:12px!important;margin:8px 0}
+  .palette{grid-template-columns:repeat(6,1fr);gap:7px;padding:7px;width:100%}
+  .pc{width:auto;height:46px;border-radius:9px}
+  .mvpad{width:100%;gap:8px}
+  .mvrow{gap:6px}
+  .mv{height:46px;font-size:17px;min-width:0;border-radius:10px}
+  .algrow{gap:8px}
+  .inp{font-size:16px;height:46px;padding:0 12px;border-radius:10px}
+  .btn.sq{width:64px;padding:0}
+  #s-edit>.row:last-child{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:4px 0}
+  #s-solve,#s-back{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:30;height:54px;padding:0;font-size:19px;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+  .soltitle{height:auto;line-height:1.3;margin:6px 0;font-size:18px}
+  .chips{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;gap:6px;padding:8px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+  .chip{flex:none;width:62px;scroll-snap-align:center}
+  .chip span{font-size:15px}
+  #s-player .row,#m-player .row{display:grid;grid-template-columns:44px repeat(4,1fr);gap:8px;align-items:center;margin:10px 0}
+  .frac{width:auto}
+  #s-player .btn.sq,#m-player .btn.sq{width:auto;height:52px}
+  #s-player .btn.wide,#m-player .btn.wide{width:auto;height:46px}
+  #s-rev,#m-rev{grid-column:1/3}
+  #s-copy,#m-copy{grid-column:3/-1;height:46px}
+  .speed{grid-column:1/-1;order:2;width:auto}
+  .speed input{flex:1;width:auto}
+  .speed span{width:96px}
+  input[type=range]{height:32px}
+  #tab-scrambler .low>.row{display:grid;grid-template-columns:1fr 1fr;gap:10px!important}
+  #tab-scrambler .grp{grid-column:1/-1;width:auto}
+  #m-go{grid-column:1/-1;height:54px;font-size:19px;padding:0;border-radius:14px}
 }
 </style>
 <script>(function(){var t=null;try{var m=document.cookie.match(/(?:^|; )theme=(light|dark)/);if(m)t=m[1];}catch(e){}if(!t){try{t=localStorage.getItem('theme');}catch(e){}}if(t!=='light'&&t!=='dark'){t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.setAttribute('data-theme',t);})();</script>
@@ -176,7 +228,7 @@ input[type=range]{accent-color:var(--accent)}
       <div class="soltitle" id="s-soltitle"></div>
       <div class="chips" id="s-chips"></div>
       <div id="s-player"></div>
-      <div class="row"><button class="btn primary" id="s-back">Back</button></div>
+      <button class="btn primary" id="s-back">Back</button>
     </div>
     <div class="err" id="s-msg"></div>
   </div>
@@ -328,7 +380,7 @@ function parseCorners(f){
   }
   if(new Set(cp).size!==8)return {err:'Two corners came out identical — check the colors.'};
   let s=0;for(const o of co)s+=o;
-  if(s%3)return {err:'One corner is colored with the wrong twist: its colors go in the reverse order. Check the corners.'};
+  if(s%3)return {err:'One corner is colored with the wrong twist: its colors go in the reverse order. Check the corners.',cp:cp,co:co,tw:s%3};
   return {cp:cp,co:co};
 }
 function toCubie(f){
@@ -629,7 +681,27 @@ function validate3(s){
 const CN=['white','red','green','yellow','orange','blue'];
 const FN=['up','right','front','down','left','back'];
 function liftBack(N,i){if(N===3)return i;const k=(i/9)|0,p=i%9,r=(p/3)|0,c=p%3;return k*4+(r>>1)*2+(c>>1);}
-function diagnose(N,s){
+function orient(N,f){
+  const cc=parseCorners(f);
+  if(cc.err&&cc.tw===undefined)return {msg:cc.err,bad:[]};
+  const msgs=[];
+  if(cc.tw)msgs.push('Corner twist is wrong: one corner is turned 120° too far.');
+  if(N===3){
+    const ep=[],eo=[];
+    for(let i=0;i<12;i++){
+      for(let j=0;j<12;j++){
+        if(f[EF[i][0]]===EC[j][0]&&f[EF[i][1]]===EC[j][1]){ep[i]=j;eo[i]=0;break;}
+        if(f[EF[i][0]]===EC[j][1]&&f[EF[i][1]]===EC[j][0]){ep[i]=j;eo[i]=1;break;}
+      }
+    }
+    let so=0;for(const o of eo)so+=o;
+    if(so%2)msgs.push('Edge flip is wrong: one edge is flipped.');
+    if(parity(cc.cp)!==parity(ep))msgs.push('Parity is wrong: two pieces are swapped.');
+  }
+  if(!msgs.length)return null;
+  return {msg:msgs.join('\n'),bad:[],soft:true};
+}
+function diagnoseCore(N,s){
   const n2=N*N,bad=new Set(),msgs=[];
   const blank=[];
   for(let i=0;i<s.length;i++)if(s[i]<0)blank.push(i);
@@ -662,7 +734,21 @@ function diagnose(N,s){
       for(let q=0;q<8;q++)if(CC[q][0]===a&&CC[q][1]===b&&CC[q][2]===c){j=q;break;}
     }
     if(j<0){
-      msgs.push('Corner '+name+' ('+cols.map(function(c){return CN[c];}).join(', ')+'): no such corner exists.');
+      let why='No such corner exists.';
+      let opp=null;
+      for(let u=0;u<3;u++)for(let w=u+1;w<3;w++)if(Math.abs(cols[u]-cols[w])===3)opp=[cols[u],cols[w]];
+      if(opp)why=CN[opp[0]]+' and '+CN[opp[1]]+' are opposite colors, they never share a corner.';
+      else if(n===0)why='It has no white or yellow sticker.';
+      else if(n>1)why='It has more than one white or yellow sticker.';
+      else{
+        const a=cols[ori],b=cols[(ori+1)%3],c=cols[(ori+2)%3],key=[a,b,c].slice().sort().join();
+        for(let q=0;q<8;q++)if(CC[q].slice().sort().join()===key){
+          const s1=(ori+1)%3,s2=(ori+2)%3;
+          why='These colors form a real corner, but in mirrored order. Swap the '+CN[b]+' sticker on the '+FN[(idx[s1]/9)|0]+' face with the '+CN[c]+' sticker on the '+FN[(idx[s2]/9)|0]+' face.';
+          break;
+        }
+      }
+      msgs.push('Corner '+name+' ('+cols.map(function(c){return CN[c];}).join(', ')+'): '+why);
       idx.forEach(function(x){bad.add(liftBack(N,x));});
       continue;
     }
@@ -680,7 +766,10 @@ function diagnose(N,s){
       let j=-1;
       for(let q=0;q<12;q++)if((EC[q][0]===a&&EC[q][1]===b)||(EC[q][0]===b&&EC[q][1]===a)){j=q;break;}
       if(j<0){
-        msgs.push('Edge '+name+' ('+CN[a]+', '+CN[b]+'): no such edge exists.');
+        let why='No such edge exists.';
+        if(a===b)why='Both stickers have the same color.';
+        else if(Math.abs(a-b)===3)why=CN[a]+' and '+CN[b]+' are opposite colors, they never share an edge.';
+        msgs.push('Edge '+name+' ('+CN[a]+', '+CN[b]+'): '+why);
         idx.forEach(function(x){bad.add(x);});
         continue;
       }
@@ -693,9 +782,10 @@ function diagnose(N,s){
     }
   }
   if(msgs.length)return {msg:msgs.join('\n'),bad:Array.from(bad)};
-  const c=N===3?toCubie(f):parseCorners(f);
-  if(c.err)return {msg:c.err,bad:[]};
-  return null;
+  return orient(N,f);
+}
+function diagnose(N,s){
+  return diagnoseCore(N,s);
 }
 let BT=null;
 function stKey(c){let s='';for(let i=0;i<8;i++)s+=c.cp[i]+''+c.co[i];for(let i=0;i<12;i++)s+=c.ep[i].toString(16)+c.eo[i];return s;}
@@ -746,9 +836,7 @@ function biSolve(c){
   }
   return best;
 }
-function apiSolve(N,state,quality){
-  const d=diagnose(N,state);
-  if(d)return {ok:false,error:d.msg,bad:d.bad};
+function solveValid(N,state,quality){
   const q=QUALITY[quality]||QUALITY.good;
   if(N===3){
     const c=toCubie(state);
@@ -759,6 +847,130 @@ function apiSolve(N,state,quality){
   }
   if(isSolvedState(2,state))return {ok:true,moves:[]};
   return solve2(state);
+}
+function mism(f){let n=0;for(let k=0;k<54;k++)if(k%9!==4&&f[k]!==((k/9)|0))n++;return n;}
+function defectsOf(N,f){
+  const cc=parseCorners(f);
+  const tw=cc.tw||0;
+  let fl=0,par=0;
+  if(N===3){
+    const ep=[],eo=[];
+    for(let i=0;i<12;i++)for(let j=0;j<12;j++){
+      if(f[EF[i][0]]===EC[j][0]&&f[EF[i][1]]===EC[j][1]){ep[i]=j;eo[i]=0;break;}
+      if(f[EF[i][0]]===EC[j][1]&&f[EF[i][1]]===EC[j][0]){ep[i]=j;eo[i]=1;break;}
+    }
+    let so=0;for(const o of eo)so+=o;
+    fl=so%2;
+    if(cc.cp)par=parity(cc.cp)!==parity(ep)?1:0;
+  }
+  return {tw:tw,fl:fl,par:par};
+}
+function candTw(f,tw){
+  const ccw=tw===1,out=[];
+  for(let i=0;i<8;i++){const idx=CF[i],g=f.slice();for(let k=0;k<3;k++)g[idx[k]]=f[idx[ccw?(k+1)%3:(k+2)%3]];out.push(g);}
+  return out;
+}
+function candFl(f){
+  const out=[];
+  for(let i=0;i<12;i++){const g=f.slice(),a=EF[i][0],b=EF[i][1];g[a]=f[b];g[b]=f[a];out.push(g);}
+  return out;
+}
+function candPar(f){
+  const out=[];
+  for(let i=0;i<8;i++)for(let j=i+1;j<8;j++){const g=f.slice();for(let k=0;k<3;k++){g[CF[i][k]]=f[CF[j][k]];g[CF[j][k]]=f[CF[i][k]];}out.push(g);}
+  for(let i=0;i<12;i++)for(let j=i+1;j<12;j++){const g=f.slice();for(let k=0;k<2;k++){g[EF[i][k]]=f[EF[j][k]];g[EF[j][k]]=f[EF[i][k]];}out.push(g);}
+  return out;
+}
+function downFrom(N,g,s){
+  if(N===3)return g;
+  const o=s.slice();
+  for(let i=0;i<8;i++)for(let k=0;k<3;k++){const x=CF[i][k];o[liftBack(N,x)]=g[x];}
+  return o;
+}
+function quickSolve(N,st,m){
+  if(N===3){
+    const c=toCubie(st);
+    if(c.err)return null;
+    if(isSolvedCubie(c))return [];
+    if(m<=16){const bs=biSolve(c);if(bs)return bs.map(nameOfId);}
+    try{return solve3Cubie(c,20,23).map(nameOfId);}catch(e){return null;}
+  }
+  const r=solve2(st);
+  return r.ok?r.moves:null;
+}
+function describeLeft(N,fin){
+  const f=N===3?fin:lift2(fin),out=[];
+  const lab=function(idx){return idx.map(function(x){return FACES[(x/9)|0];}).join('');};
+  const tg=function(idx){return idx.map(function(x){return (x/9)|0;});};
+  const cols=function(idx){return idx.map(function(x){return f[x];});};
+  const key=function(a){return a.slice().sort().join();};
+  const dc=[];
+  for(let i=0;i<8;i++){
+    const idx=CF[i],c=cols(idx),t=tg(idx);
+    if(c[0]===t[0]&&c[1]===t[1]&&c[2]===t[2])continue;
+    let rot=0;
+    for(let r=1;r<3;r++)if(c.every(function(v,k){return v===t[(k+r)%3];}))rot=r;
+    if(rot)out.push('Corner '+lab(idx)+' is twisted: turn it 120° '+(rot===1?'clockwise':'counterclockwise')+' to put it in place.');
+    else dc.push(i);
+  }
+  if(dc.length===2&&key(cols(CF[dc[0]]))===key(tg(CF[dc[1]]))&&key(cols(CF[dc[1]]))===key(tg(CF[dc[0]])))
+    out.push('Corners '+lab(CF[dc[0]])+' and '+lab(CF[dc[1]])+' are swapped: swap them back.');
+  else dc.forEach(function(i){out.push('Corner '+lab(CF[i])+' is in the wrong place.');});
+  if(N===3){
+    const de=[];
+    for(let i=0;i<12;i++){
+      const idx=EF[i],c=cols(idx),t=tg(idx);
+      if(c[0]===t[0]&&c[1]===t[1])continue;
+      if(c[0]===t[1]&&c[1]===t[0])out.push('Edge '+lab(idx)+' is flipped: flip it over to put it in place.');
+      else de.push(i);
+    }
+    if(de.length===2&&key(cols(EF[de[0]]))===key(tg(EF[de[1]]))&&key(cols(EF[de[1]]))===key(tg(EF[de[0]])))
+      out.push('Edges '+lab(EF[de[0]])+' and '+lab(EF[de[1]])+' are swapped: swap them back.');
+    else de.forEach(function(i){out.push('Edge '+lab(EF[i])+' is in the wrong place.');});
+  }
+  return out;
+}
+function forgive(N,s,quality){
+  const f=N===3?s.slice():lift2(s);
+  const df=defectsOf(N,f);
+  const stages=[];
+  if(df.tw)stages.push(function(g){return candTw(g,df.tw);});
+  if(N===3&&df.fl)stages.push(candFl);
+  if(N===3&&df.par)stages.push(candPar);
+  if(!stages.length)return null;
+  let cur=f;
+  for(let k=0;k<stages.length-1;k++){
+    const list=stages[k](cur);
+    let b=list[0],bm=mism(b);
+    for(let i=1;i<list.length;i++){const m=mism(list[i]);if(m<bm){bm=m;b=list[i];}}
+    cur=b;
+  }
+  const list=stages[stages.length-1](cur).map(function(g){return {g:g,m:mism(g)};});
+  list.sort(function(a,b){return a.m-b.m;});
+  const t0=Date.now();
+  let best=null,bestG=null;
+  for(const it of list){
+    if(best&&Date.now()-t0>3000)break;
+    const mv=quickSolve(N,downFrom(N,it.g,s),it.m);
+    if(mv&&(!best||mv.length<best.length)){best=mv;bestG=it.g;}
+    if(best&&best.length<=8)break;
+  }
+  if(!best)return null;
+  let moves=best;
+  try{
+    const r=solveValid(N,downFrom(N,bestG,s),quality);
+    if(r.ok&&r.moves.length<=moves.length)moves=r.moves;
+  }catch(e){}
+  const fin=applyMoves(N,s,moves);
+  return {ok:true,moves:moves,leftover:describeLeft(N,fin)};
+}
+function apiSolve(N,state,quality){
+  const d=diagnose(N,state);
+  if(d){
+    if(d.soft){const r=forgive(N,state,quality);if(r)return r;}
+    return {ok:false,error:d.msg,bad:d.bad};
+  }
+  return solveValid(N,state,quality);
 }
 function apiScramble(N,len){
   len=Math.max(4,Math.min(60,len|0));
@@ -858,10 +1070,10 @@ function moveIcon(name,N){
   let g;
   if(U==='F')g=prime?'↺':'↻';else if(U==='B')g=prime?'↻':'↺';else{g=dirs[U]||'↻';if(prime)g=flip[g];}
   const grid=N===2?'M16 2V30M2 16H30':'M11.3 2V30M20.7 2V30M2 11.3H30M2 20.7H30';
-  return '<svg viewBox="0 0 32 32" width="34" height="34"><rect x="2" y="2" width="28" height="28" rx="2" class="gb"/>'+hl+
+  return '<svg viewBox="0 0 32 32" width="34" height="34"><rect x="2" y="2" width="28" height="28" rx="2" class="'+(U==='B'?'gb gbb':'gb')+'"/>'+hl+
     '<path class="gl" d="'+grid+'"/>'+
     '<text x="16" y="'+(N===2?'22':'23')+'" text-anchor="middle" class="gt">'+g+'</text>'+
-    (two?'<text x="26" y="12" text-anchor="middle" class="g2">2</text>':'')+'</svg>';
+    (two?'<text x="24.5" y="13" text-anchor="middle" class="g2">2</text>':'')+'</svg>';
 }
 function chipHTML(m,N){
   return moveIcon(m,N)+'<span>'+m+'</span><small>'+FNAME[m[0]]+'</small>';
@@ -1082,6 +1294,7 @@ function makePlayer(p,view,getN){
   function upd(){
     c('cur').textContent=idx;c('tot').textContent=moves.length;
     chips.forEach(function(ch,i){ch.classList.toggle('done',i<idx);ch.classList.toggle('next',i===idx);});
+    if(matchMedia('(max-width:760px) and (pointer:coarse)').matches){const nx=chips[idx];if(nx&&nx.scrollIntoView)nx.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'});}
     c('play').innerHTML=dir>0?ICON.stop:ICON.play;
     c('rev').classList.toggle('on',dir<0);
     const has=moves.length>0;
@@ -1169,6 +1382,7 @@ const Solver=(function(){
   view.setEditable(true);
   const msg=$('s-msg');
   const player=makePlayer('s',view,function(){return N;});
+  $('s-player').firstChild.insertBefore($('s-back'),$('s-player').firstChild.firstChild);
   const sizeSeg=segmented($('s-size'),[{v:2,label:'2×2'},{v:3,label:'3×3'}],3,function(v){setN(v);});
   const pal=$('s-pal');
   [0,1,2,3,4,5].forEach(function(cc){
@@ -1237,7 +1451,10 @@ const Solver=(function(){
       const r=await callEngine('solve',[N,s,'good']);
       if(!r.ok){say(msg,r.error);if(r.bad&&r.bad.length)view.mark(r.bad);}
       else if(!r.moves.length)say(msg,'The cube is already solved','ok');
-      else enterSolution(s,tag,r.moves);
+      else{
+        enterSolution(s,tag,r.moves);
+        if(r.leftover&&r.leftover.length)say(msg,'After the last move one piece will still be wrong. Put it in place by hand:\n'+r.leftover.join('\n'));
+      }
     }catch(e){say(msg,'Solver error: '+e.message);}
     btn.disabled=false;solving=false;
   };
