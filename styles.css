@@ -1809,3 +1809,90 @@ html {
   color: var(--muted);
   margin-bottom: 8px;
 }
+
+#tab-mirror .nc {
+  position: relative;
+  background: #14171c;
+}
+#tab-mirror .nc .mi {
+  position: absolute;
+  border-radius: 12%;
+  background: linear-gradient(135deg, var(--mir-a), var(--mir-b) 48%, var(--mir-c));
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+#tab-mirror .st {
+  border-radius: 9%;
+  background: linear-gradient(135deg, var(--mir-a), var(--mir-b) 48%, var(--mir-c));
+}
+#tab-mirror .logo {
+  display: none;
+}
+.mpal {
+  display: grid;
+  grid-template-columns: repeat(3, 44px);
+  gap: 6px;
+  padding: 8px;
+}
+.pc.msw {
+  width: 44px;
+  height: 44px;
+  background: #14171c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.pc.msw i {
+  display: block;
+  border-radius: 12%;
+  background: linear-gradient(135deg, var(--mir-a), var(--mir-b) 48%, var(--mir-c));
+}
+.mcols {
+  align-items: center;
+  gap: 12px;
+}
+.mtitle {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.msws {
+  display: flex;
+  gap: 8px;
+}
+.msw2 {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid var(--surface);
+  padding: 0;
+  cursor: pointer;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--c) 40%, white),
+    var(--c) 50%,
+    color-mix(in srgb, var(--c) 60%, black)
+  );
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.3);
+}
+.msw2:hover {
+  box-shadow: 0 0 0 3px var(--accent);
+}
+.mcustom {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  overflow: hidden;
+  cursor: pointer;
+  background: conic-gradient(#f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.3);
+}
+.mcustom input {
+  position: absolute;
+  inset: -6px;
+  width: 40px;
+  height: 40px;
+  opacity: 0;
+  cursor: pointer;
+}

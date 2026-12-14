@@ -3031,10 +3031,357 @@ function createPuzzleEngine() {
   };
 }
 
+function createMirrorEngine(cube) {
+  const HN = [
+    [0, 1, 0],
+    [1, 0, 0],
+    [0, 0, 1],
+    [0, -1, 0],
+    [-1, 0, 0],
+    [0, 0, -1],
+  ];
+  const UPV = [
+    [0, 0, -1],
+    [0, 1, 0],
+    [0, 1, 0],
+    [0, 0, 1],
+    [0, 1, 0],
+    [0, 1, 0],
+  ];
+  const RIGHTV = [
+    [1, 0, 0],
+    [0, 0, -1],
+    [1, 0, 0],
+    [1, 0, 0],
+    [0, 0, 1],
+    [-1, 0, 0],
+  ];
+  const g = cube.geo(3);
+  const solved = cube.solvedState(3);
+  const byCell = new Map();
+  for (let i = 0; i < g.total; i++) {
+    const key = g.pos[i].join(",");
+    if (!byCell.has(key)) byCell.set(key, []);
+    byCell.get(key).push(i);
+  }
+  const cellList = Array.from(byCell.values());
+  const corners = cellList.filter(function (c) {
+    return c.length === 3;
+  });
+  const edges = cellList.filter(function (c) {
+    return c.length === 2;
+  });
+  const centres = cellList.filter(function (c) {
+    return c.length === 1;
+  });
+  const positions = corners.concat(edges);
+
+  function cross(a, b) {
+    return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  }
+  function rotationOf(idxs, cols) {
+    const R = [
+      [0, 0, 0],
+      [0, 0, 0],
+      [0, 0, 0],
+    ];
+    const bodies = [],
+      worlds = [];
+    for (let k = 0; k < idxs.length; k++) {
+      bodies.push(HN[cols[k]]);
+      worlds.push(g.nor[idxs[k]]);
+    }
+    if (idxs.length === 2) {
+      bodies.push(cross(bodies[0], bodies[1]));
+      worlds.push(cross(worlds[0], worlds[1]));
+    }
+    for (let k = 0; k < bodies.length; k++)
+      for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) R[i][j] += worlds[k][i] * bodies[k][j];
+    return R;
+  }
+  function det(R) {
+    return (
+      R[0][0] * (R[1][1] * R[2][2] - R[1][2] * R[2][1]) -
+      R[0][1] * (R[1][0] * R[2][2] - R[1][2] * R[2][0]) +
+      R[0][2] * (R[1][0] * R[2][1] - R[1][1] * R[2][0])
+    );
+  }
+  function bodyAxis(R, v) {
+    let best = 0,
+      bv = -1;
+    for (let j = 0; j < 3; j++) {
+      const d = Math.abs(R[0][j] * v[0] + R[1][j] * v[1] + R[2][j] * v[2]);
+      if (d > bv) {
+        bv = d;
+        best = j;
+      }
+    }
+    return best;
+  }
+  function cellObs(idxs, cols) {
+    if (idxs.length === 1) return [4];
+    const home = [0, 0, 0];
+    for (let k = 0; k < cols.length; k++) for (let a = 0; a < 3; a++) home[a] += HN[cols[k]][a];
+    const R = rotationOf(idxs, cols);
+    return idxs.map(function (i) {
+      const f = g.fof[i];
+      return (home[bodyAxis(R, RIGHTV[f])] + 1) * 3 + (home[bodyAxis(R, UPV[f])] + 1);
+    });
+  }
+  function obsOf(state) {
+    const out = new Array(g.total).fill(4);
+    for (const idxs of cellList) {
+      const o = cellObs(
+        idxs,
+        idxs.map(function (i) {
+          return state[i];
+        }),
+      );
+      idxs.forEach(function (i, k) {
+        out[i] = o[k];
+      });
+    }
+    return out;
+  }
+  function permutations(a) {
+    if (a.length <= 1) return [a.slice()];
+    const out = [];
+    for (let i = 0; i < a.length; i++) {
+      const rest = a.slice(0, i).concat(a.slice(i + 1));
+      for (const p of permutations(rest)) out.push([a[i]].concat(p));
+    }
+    return out;
+  }
+  const pieces = positions.map(function (idxs) {
+    return idxs.map(function (i) {
+      return solved[i];
+    });
+  });
+  function placements(idxs, cols) {
+    const out = [];
+    for (const arr of permutations(cols)) {
+      if (idxs.length === 3 && det(rotationOf(idxs, arr)) < 0) continue;
+      out.push({ cols: arr, obs: cellObs(idxs, arr) });
+    }
+    return out;
+  }
+  const table = positions.map(function (idxs) {
+    const per = [];
+    pieces.forEach(function (cols, p) {
+      if (cols.length !== idxs.length) return;
+      for (const pl of placements(idxs, cols)) per.push({ p: p, cols: pl.cols, obs: pl.obs });
+    });
+    return per;
+  });
+
+  function reconstruct(obsIn) {
+    const cand = positions.map(function (idxs, pos) {
+      return table[pos].filter(function (c) {
+        for (let k = 0; k < idxs.length; k++) if (c.obs[k] !== obsIn[idxs[k]]) return false;
+        return true;
+      });
+    });
+    const bad = [];
+    positions.forEach(function (idxs, pos) {
+      if (cand[pos].length) return;
+      idxs.forEach(function (i, k) {
+        const ok = table[pos].some(function (c) {
+          return c.obs[k] === obsIn[i];
+        });
+        if (!ok) bad.push(i);
+      });
+      if (
+        !idxs.some(function (i) {
+          return bad.indexOf(i) >= 0;
+        })
+      )
+        idxs.forEach(function (i) {
+          bad.push(i);
+        });
+    });
+    if (bad.length) return { ok: false, kind: "shape", bad: bad };
+    const rank = [2, 0, 1];
+    function axisOfNormal(n) {
+      return n[0] !== 0 ? 0 : n[1] !== 0 ? 1 : 2;
+    }
+    function cornerTwist(idxs, arr) {
+      let r = 0,
+        kk = 0;
+      idxs.forEach(function (i, k) {
+        if (g.nor[i][1] !== 0) r = k;
+        if (arr[k] === 0 || arr[k] === 3) kk = k;
+      });
+      const n = idxs.map(function (i) {
+        return g.nor[i];
+      });
+      const sign = det([n[0], n[1], n[2]]) > 0 ? 1 : -1;
+      return (((sign > 0 ? kk - r : r - kk) % 3) + 3) % 3;
+    }
+    function edgeFlip(idxs, arr, pieceCols) {
+      const a0 = axisOfNormal(g.nor[idxs[0]]),
+        a1 = axisOfNormal(g.nor[idxs[1]]);
+      const refK = rank[a0] <= rank[a1] ? 0 : 1;
+      const goodAxis = rank[axisOfNormal(HN[pieceCols[0]])] <= rank[axisOfNormal(HN[pieceCols[1]])] ? 0 : 1;
+      return arr[refK] === pieceCols[goodAxis] ? 0 : 1;
+    }
+    cand.forEach(function (list, pos) {
+      const idxs = positions[pos];
+      list.forEach(function (c) {
+        c.tw = idxs.length === 3 ? cornerTwist(idxs, c.cols) : edgeFlip(idxs, c.cols, pieces[c.p]);
+      });
+    });
+    const order = positions
+      .map(function (_, i) {
+        return i;
+      })
+      .sort(function (a, b) {
+        const ca = positions[a].length === 3 ? 0 : 1,
+          cb = positions[b].length === 3 ? 0 : 1;
+        if (ca !== cb) return ca - cb;
+        return cand[a].length - cand[b].length;
+      });
+    const used = new Array(pieces.length).fill(false);
+    const chosen = new Array(positions.length).fill(null);
+    let nodes = 0,
+      best = null,
+      bestCost = Infinity,
+      leaves = 0,
+      twistSum = 0,
+      flipSum = 0,
+      cost = 0;
+    function leaf() {
+      const st = solved.slice();
+      positions.forEach(function (idxs, pos) {
+        idxs.forEach(function (i, k) {
+          st[i] = chosen[pos].cols[k];
+        });
+      });
+      return cube.diagnose(3, st) ? null : st;
+    }
+    function homeCost(pos, c) {
+      const idxs = positions[pos];
+      if (c.p !== pos) return 3;
+      for (let k = 0; k < idxs.length; k++) if (c.cols[k] !== solved[idxs[k]]) return 1;
+      return 0;
+    }
+    function dfs(d) {
+      if (nodes > 300000 || leaves >= 600 || cost >= bestCost) return;
+      nodes++;
+      if (d === order.length) {
+        const st = leaf();
+        if (st) {
+          leaves++;
+          if (cost < bestCost) {
+            bestCost = cost;
+            best = st;
+          }
+        }
+        return;
+      }
+      const pos = order[d];
+      const isCorner = positions[pos].length === 3;
+      for (const c of cand[pos]) {
+        if (used[c.p]) continue;
+        used[c.p] = true;
+        chosen[pos] = c;
+        cost += c.hc;
+        if (isCorner) twistSum += c.tw;
+        else flipSum += c.tw;
+        const lastCorner = d === 7,
+          lastEdge = d === order.length - 1;
+        const ok = (!lastCorner || twistSum % 3 === 0) && (!lastEdge || flipSum % 2 === 0);
+        if (ok) dfs(d + 1);
+        cost -= c.hc;
+        if (isCorner) twistSum -= c.tw;
+        else flipSum -= c.tw;
+        used[c.p] = false;
+      }
+    }
+    cand.forEach(function (list, pos) {
+      list.forEach(function (c) {
+        c.hc = homeCost(pos, c);
+      });
+      list.sort(function (a, b) {
+        return a.hc - b.hc;
+      });
+    });
+    dfs(0);
+    if (!best) return { ok: false, kind: nodes > 300000 ? "limit" : "state", bad: [] };
+    return { ok: true, state: best };
+  }
+
+  const faceMoves = [];
+  "URFDLB".split("").forEach(function (f, fi) {
+    ["", "'", "2"].forEach(function (q) {
+      faceMoves.push({ name: f + q, face: fi, perm: cube.movePerm(3, f + q) });
+    });
+  });
+  const opposite = [3, 4, 5, 0, 1, 2];
+  function quick(obsIn, maxDepth) {
+    const target = obsIn.join();
+    for (let depth = 1; depth <= maxDepth; depth++) {
+      const seq = [];
+      let hit = null;
+      const walk = function (state, last, left) {
+        if (hit) return;
+        if (left === 0) {
+          if (obsOf(state).join() === target) hit = { state: state, seq: seq.slice() };
+          return;
+        }
+        for (const m of faceMoves) {
+          if (m.face === last) continue;
+          if (last >= 0 && opposite[last] === m.face && m.face < last) continue;
+          seq.push(m.name);
+          walk(cube.applyPerm(state, m.perm), m.face, left - 1);
+          seq.pop();
+          if (hit) return;
+        }
+      };
+      walk(solved.slice(), -1, depth);
+      if (hit) return hit;
+    }
+    return null;
+  }
+  function solve(obsIn) {
+    const q = quick(obsIn, 4);
+    if (q) {
+      return {
+        ok: true,
+        start: q.state,
+        moves: cube.invertAlg(q.seq),
+      };
+    }
+    const r = reconstruct(obsIn);
+    if (!r.ok) return r;
+    const s = cube.solve(3, r.state, "good");
+    if (!s.ok) return { ok: false, kind: "state", bad: [] };
+    return { ok: true, start: r.state, moves: s.moves };
+  }
+  function isSolvedObs(state) {
+    const a = obsOf(state),
+      b = obsOf(solved);
+    for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+    return true;
+  }
+  return {
+    obs: obsOf,
+    reconstruct: reconstruct,
+    solve: solve,
+    isSolved: isSolvedObs,
+    solvedObs: obsOf(solved),
+  };
+}
+
 function createEngines() {
   const cube = createCubeEngine();
   const pz = createPuzzleEngine();
+  const mir = createMirrorEngine(cube);
   const extra = {
+    mirObs: mir.obs,
+    mirReconstruct: mir.reconstruct,
+    mirSolve: mir.solve,
+    mirIsSolved: mir.isSolved,
+    mirSolvedObs: mir.solvedObs,
     pzInfo: pz.info,
     pzApply: pz.apply,
     pzSolve: pz.solve,
@@ -3046,7 +3393,7 @@ function createEngines() {
 }
 
 const ENGINE_SRC =
-  [createCubeEngine, createPuzzleEngine, createEngines]
+  [createCubeEngine, createPuzzleEngine, createMirrorEngine, createEngines]
     .map(function (f) {
       return f.toString();
     })
@@ -3532,6 +3879,10 @@ const ENGINE_SRC =
       this.logo.style.transform = "rotate(" + deg + "deg)";
     }
     render() {
+      if (this.skin) {
+        this.skin(this);
+        return;
+      }
       for (let i = 0; i < this.g.total; i++) {
         paintEl(this.cells[i], this.state[i]);
         paintEl(this.sts[i], this.state[i]);
@@ -4592,7 +4943,15 @@ const ENGINE_SRC =
     };
   }
 
-  const PUZ_LABEL = { 2: "2×2", 3: "3×3", 4: "4×4", pyra: "Pyraminx", skewb: "Skewb", rem: "Rem-Level" };
+  const PUZ_LABEL = {
+    mirror: "Mirror",
+    2: "2×2",
+    3: "3×3",
+    4: "4×4",
+    pyra: "Pyraminx",
+    skewb: "Skewb",
+    rem: "Rem-Level",
+  };
   const FACE_NAMES = {
     cube: ["Top", "Right", "Front", "Bottom", "Left", "Back"],
     pyra: ["Front", "Left", "Right", "Bottom"],
@@ -4655,6 +5014,381 @@ const ENGINE_SRC =
   }
   loadSavedColors();
 
+  const MIR_SIZE = [0.5, 0.74, 0.98];
+  const MIR_COLORS = [
+    ["Silver", "#c3c8d0"],
+    ["Gold", "#d9b13b"],
+    ["Blue", "#4d8fe8"],
+    ["Green", "#43b86a"],
+    ["Rose", "#e08aa0"],
+    ["Black", "#4a4f58"],
+  ];
+  function applyMirrorColor(hex) {
+    const n = parseInt(hex.slice(1), 16),
+      r = (n >> 16) & 255,
+      g = (n >> 8) & 255,
+      b = n & 255;
+    const mix = function (c, t, k) {
+      return Math.round(c + (t - c) * k);
+    };
+    const hx = function (a, b2, c) {
+      return (
+        "#" +
+        [a, b2, c]
+          .map(function (v) {
+            return v.toString(16).padStart(2, "0");
+          })
+          .join("")
+      );
+    };
+    const root = document.documentElement.style;
+    root.setProperty("--mir-a", hx(mix(r, 255, 0.62), mix(g, 255, 0.62), mix(b, 255, 0.62)));
+    root.setProperty("--mir-b", hex);
+    root.setProperty("--mir-c", hx(mix(r, 0, 0.42), mix(g, 0, 0.42), mix(b, 0, 0.42)));
+  }
+  (function () {
+    const saved = lsGet("ob-mirror");
+    applyMirrorColor(/^#[0-9a-f]{6}$/i.test(saved || "") ? saved : MIR_COLORS[0][1]);
+  })();
+
+  function mirrorSkin(getMode) {
+    return function (view) {
+      const colour = getMode() === "colour";
+      const ob = colour ? E.mirObs(view.state) : view.state;
+      for (let i = 0; i < view.g.total; i++) {
+        const v = ob[i],
+          cell = view.cells[i],
+          st = view.sts[i];
+        let mi = cell._mi;
+        if (!mi) {
+          mi = el("i", "mi");
+          cell.appendChild(mi);
+          cell._mi = mi;
+        }
+        if (v < 0) {
+          cell.style.background = BLANK;
+          mi.style.display = "none";
+          st.style.background = BLANK;
+          st.style.inset = "6%";
+        } else {
+          const ins =
+            ((1 - MIR_SIZE[v % 3]) / 2) * 100 + "% " + ((1 - MIR_SIZE[Math.floor(v / 3)]) / 2) * 100 + "%";
+          cell.style.background = "";
+          mi.style.display = "";
+          mi.style.inset = ins;
+          st.style.background = "";
+          st.style.inset = ins;
+        }
+      }
+    };
+  }
+
+  function buildMirrorPage() {
+    const root = $("tab-mirror");
+    root.innerHTML =
+      '<h2 class="sec">Solver</h2>' +
+      '<div class="view"><div class="netbox" id="mir-net"></div><div class="stage" id="mir-stage"></div></div>' +
+      '<div class="low">' +
+      '<div id="mir-edit">' +
+      '<div class="row"><div class="palette mpal" id="mir-pal"></div></div>' +
+      '<div class="row"><button class="btn" id="mir-blank">Clear</button><button class="btn" id="mir-reset">Reset</button><button class="btn" id="mir-scr">Scramble</button><button class="btn dis" id="mir-undo">Undo</button><button class="btn primary" id="mir-solve">Solve</button></div>' +
+      "</div>" +
+      '<div id="mir-sol" hidden><div class="soltitle" id="mir-soltitle"></div><div class="chips" id="mir-chips"></div><div id="mir-player"></div><button class="btn primary" id="mir-back">Back</button></div>' +
+      '<div class="err" id="mir-msg"></div>' +
+      "</div>" +
+      '<h2 class="sec">Play</h2>' +
+      '<div class="view"><div class="netbox" id="mp-net"></div><div class="stage" id="mp-stage"></div></div>' +
+      '<div class="low">' +
+      '<div class="mvpad centered" id="mp-pad"></div>' +
+      '<div class="row"><button class="btn primary" id="mp-go">Scramble</button><button class="btn" id="mp-reset">Solved</button><button class="btn" id="mp-send">To solver</button></div>' +
+      '<div class="row mcols" id="mp-cols"></div>' +
+      '<div class="err" id="mp-msg"></div>' +
+      "</div>";
+
+    let mode = "edit",
+      cls = 0,
+      keep = null;
+    const hist = [];
+    const msg = $("mir-msg");
+    const view = new CubeView({
+      netEl: $("mir-net"),
+      stageEl: $("mir-stage"),
+      N: 3,
+      editable: true,
+      onStroke: function () {
+        if (view.busy || mode !== "edit") return;
+        view.clearMarks();
+        hist.push(view.state.slice());
+        updUndo();
+      },
+      onPaint: function (i) {
+        if (view.busy || mode !== "edit") return;
+        if (i % 9 === 4) return;
+        view.state[i] = cls;
+        view.render();
+      },
+    });
+    view.setEditable(true);
+    view.skin = mirrorSkin(function () {
+      return mode === "sol" ? "colour" : "edit";
+    });
+    const solvedObs = E.mirSolvedObs.slice();
+    view.state = solvedObs.slice();
+    view.render();
+
+    function updUndo() {
+      $("mir-undo").classList.toggle("dis", !hist.length);
+    }
+    const pal = $("mir-pal");
+    for (let h = 0; h < 3; h++) {
+      for (let w = 0; w < 3; w++) {
+        const v = w * 3 + h;
+        const b = el("div", "pc msw" + (v === cls ? " on" : ""));
+        const r = el("i", "");
+        r.style.width = MIR_SIZE[w] * 100 + "%";
+        r.style.height = MIR_SIZE[h] * 100 + "%";
+        b.appendChild(r);
+        b.onclick = function () {
+          cls = v;
+          Array.prototype.forEach.call(pal.children, function (x) {
+            x.classList.toggle("on", x === b);
+          });
+        };
+        pal.appendChild(b);
+      }
+    }
+
+    const adapter = {
+      apply: function (s, m) {
+        return E.applyMoves(3, s, m);
+      },
+      invert: function (m) {
+        return E.invertMove(m);
+      },
+      chip: function (m) {
+        return chipHTML(m, 3);
+      },
+      words: function (m) {
+        return moveWords(m);
+      },
+      box: "mir-chips",
+    };
+    const player = makePlayer(
+      "mir",
+      view,
+      function () {
+        return 3;
+      },
+      adapter,
+    );
+    const prow = $("mir-player").querySelector(".row");
+    prow.insertBefore($("mir-back"), prow.firstChild);
+
+    $("mir-blank").onclick = function () {
+      if (mode !== "edit" || view.busy) return;
+      hist.push(view.state.slice());
+      updUndo();
+      view.clearMarks();
+      say(msg, "");
+      view.state = view.state.map(function (v, i) {
+        return i % 9 === 4 ? 4 : -1;
+      });
+      view.render();
+    };
+    $("mir-reset").onclick = function () {
+      if (mode !== "edit" || view.busy) return;
+      hist.push(view.state.slice());
+      updUndo();
+      view.clearMarks();
+      say(msg, "");
+      view.state = solvedObs.slice();
+      view.render();
+    };
+    $("mir-scr").onclick = async function () {
+      if (mode !== "edit" || view.busy) return;
+      const r = await callEngine("scramble", [3, 25]);
+      hist.push(view.state.slice());
+      updUndo();
+      view.clearMarks();
+      say(msg, "");
+      view.state = E.mirObs(E.applyMoves(3, E.solvedState(3), r.alg));
+      view.render();
+    };
+    $("mir-undo").onclick = function () {
+      if (mode !== "edit" || view.busy || !hist.length) return;
+      view.clearMarks();
+      say(msg, "");
+      view.state = hist.pop();
+      updUndo();
+      view.render();
+    };
+    function leave() {
+      mode = "edit";
+      player.stop();
+      player.clear();
+      $("mir-sol").hidden = true;
+      $("mir-edit").hidden = false;
+      if (keep) {
+        view.state = keep.slice();
+        view.render();
+      }
+    }
+    $("mir-back").onclick = leave;
+    $("mir-solve").onclick = async function () {
+      if (mode !== "edit" || view.busy) return;
+      say(msg, "");
+      view.clearMarks();
+      const ob = view.state.slice();
+      if (
+        ob.some(function (v) {
+          return v < 0;
+        })
+      ) {
+        say(msg, "Fill in every sticker first.");
+        return;
+      }
+      if (ob.join() === solvedObs.join()) {
+        say(msg, "The cube is already solved", "ok");
+        return;
+      }
+      const btn = $("mir-solve");
+      btn.disabled = true;
+      try {
+        const r = await callEngine("mirSolve", [ob]);
+        if (!r.ok) {
+          if (r.kind === "shape") {
+            say(msg, "These sizes do not fit those places on the cube. Check the marked stickers.", "bad");
+            view.mark(r.bad);
+          } else if (r.kind === "limit") {
+            say(msg, "This cube took too long to work out. Check the sizes and try again.", "bad");
+          } else {
+            say(msg, "These sizes cannot come from a real cube. Check the sizes again.", "bad");
+          }
+        } else if (!r.moves.length) {
+          say(msg, "The cube is already solved", "ok");
+        } else {
+          keep = ob.slice();
+          mode = "sol";
+          $("mir-edit").hidden = true;
+          $("mir-sol").hidden = false;
+          $("mir-soltitle").textContent = r.moves.length + " " + plural(r.moves.length);
+          view.state = r.start.slice();
+          view.render();
+          player.load(r.moves, r.start, null);
+        }
+      } catch (e) {
+        say(msg, "Error: " + e.message, "bad");
+      }
+      btn.disabled = false;
+    };
+
+    const pview = new CubeView({ netEl: $("mp-net"), stageEl: $("mp-stage"), N: 3, editable: false });
+    pview.skin = mirrorSkin(function () {
+      return "colour";
+    });
+    pview.render();
+    const pmsg = $("mp-msg");
+    function cellsOf(m) {
+      const d = E.movePerm(3, toEng(m)),
+        r = [];
+      for (let i = 0; i < d.length; i++) if (d[i] !== i) r.push(i);
+      return r;
+    }
+    const pad = $("mp-pad");
+    [
+      ["F", "R", "U", "B", "L", "D"],
+      ["F'", "R'", "U'", "B'", "L'", "D'"],
+    ].forEach(function (row) {
+      const r = el("div", "mvrow");
+      row.forEach(function (m) {
+        const b = el("button", "mv");
+        b.textContent = m;
+        const on = function () {
+          if (!pview.busy) pview.hl(cellsOf(m));
+        };
+        const off = function () {
+          if (!pview.busy) pview.clearPick();
+        };
+        b.onmouseenter = on;
+        b.onmouseleave = off;
+        b.onfocus = on;
+        b.onblur = off;
+        b.onclick = function () {
+          if (pview.busy) return;
+          const cells = cellsOf(m);
+          pview.move(m, 260);
+          pview.hl(cells);
+          pview.idle().then(function () {
+            pview.clearPick();
+          });
+        };
+        r.appendChild(b);
+      });
+      pad.appendChild(r);
+    });
+    $("mp-go").onclick = async function () {
+      if (pview.busy) return;
+      const r = await callEngine("scramble", [3, 25]);
+      await pview.idle();
+      pview.setState(E.applyMoves(3, E.solvedState(3), r.alg));
+    };
+    $("mp-reset").onclick = function () {
+      if (pview.busy) return;
+      pview.setState(E.solvedState(3));
+    };
+    $("mp-send").onclick = async function () {
+      await pview.idle();
+      if (mode !== "edit") leave();
+      view.clearMarks();
+      view.state = E.mirObs(pview.state);
+      hist.length = 0;
+      updUndo();
+      view.render();
+      say(msg, "");
+      root.querySelector(".sec").scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+
+    const cols = $("mp-cols");
+    const sw = el("div", "msws");
+    MIR_COLORS.forEach(function (c) {
+      const b = el("button", "msw2");
+      b.style.setProperty("--c", c[1]);
+      b.title = c[0];
+      b.setAttribute("aria-label", c[0]);
+      b.onclick = function () {
+        applyMirrorColor(c[1]);
+        lsSet("ob-mirror", c[1]);
+        custom.value = c[1];
+      };
+      sw.appendChild(b);
+    });
+    const lab = el("label", "mcustom");
+    lab.title = "Custom colour";
+    const custom = document.createElement("input");
+    custom.type = "color";
+    custom.value = (lsGet("ob-mirror") || MIR_COLORS[0][1]).toLowerCase();
+    custom.oninput = function () {
+      applyMirrorColor(custom.value);
+      lsSet("ob-mirror", custom.value);
+    };
+    lab.appendChild(custom);
+    const title = el("span", "mtitle");
+    title.textContent = "Cube colour";
+    cols.appendChild(title);
+    cols.appendChild(sw);
+    cols.appendChild(lab);
+
+    return {
+      pause: function () {
+        player.stop();
+      },
+      refresh: function () {
+        view.render();
+        pview.render();
+      },
+    };
+  }
+
   function saveTheme(t) {
     try {
       document.cookie = "theme=" + t + "; max-age=31536000; path=/; SameSite=Lax";
@@ -4677,6 +5411,7 @@ const ENGINE_SRC =
   let curTab = "solver",
     curP = "3";
   const ICONS = {
+    mirror: "6-icon.png",
     2: "icon.png",
     3: "1-icon.png",
     4: "2-icon.png",
@@ -4697,10 +5432,10 @@ const ENGINE_SRC =
     }
     Colors.icon();
   }
-  const PzPages = { pyra: null, skewb: null };
+  const PzPages = { pyra: null, skewb: null, mirror: null };
   function showPuzzle(p) {
     curP = p;
-    curTab = p === "rem" ? "rem" : p === "pyra" || p === "skewb" ? "pz" : "solver";
+    curTab = p === "rem" ? "rem" : p === "pyra" || p === "skewb" || p === "mirror" ? "pz" : "solver";
     Array.prototype.forEach.call($("tabs").children, function (b) {
       b.classList.toggle("on", b.dataset.p === p);
     });
@@ -4709,6 +5444,7 @@ const ENGINE_SRC =
     $("tab-scrambler").classList.toggle("on", cube);
     $("tab-pyra").classList.toggle("on", p === "pyra");
     $("tab-skewb").classList.toggle("on", p === "skewb");
+    $("tab-mirror").classList.toggle("on", p === "mirror");
     $("tab-rem").classList.toggle("on", p === "rem");
     $("timer").hidden = p === "rem";
     Solver.pause();
@@ -4716,6 +5452,7 @@ const ENGINE_SRC =
     Rem.pause();
     if (PzPages.pyra) PzPages.pyra.pause();
     if (PzPages.skewb) PzPages.skewb.pause();
+    if (PzPages.mirror) PzPages.mirror.pause();
     if (cube) {
       Solver.setSize(+p);
       Scr.setSize(+p);
@@ -6072,6 +6809,7 @@ const ENGINE_SRC =
       })
       .catch(function () {});
   }, 1200);
+  PzPages.mirror = buildMirrorPage();
   PzPages.pyra = buildPuzzlePage("pyra");
   PzPages.skewb = buildPuzzlePage("skewb");
   (function () {
