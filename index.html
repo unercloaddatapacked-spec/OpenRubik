@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <link rel="icon" id="fav" href="favicon.ico" type="image/x-icon" />
+    <title>Open Rubik</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script>
+      (function () {
+        var t = null;
+        try {
+          var m = document.cookie.match(/(?:^|; )theme=(light|dark)/);
+          if (m) t = m[1];
+        } catch (e) {}
+        if (!t) {
+          try {
+            t = localStorage.getItem("theme");
+          } catch (e) {}
+        }
+        if (t !== "light" && t !== "dark") {
+          t = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.setAttribute("data-theme", t);
+      })();
+    </script>
+  </head>
+  <body>
+    <div class="topbar">
+      <nav class="tabs" id="tabs">
+        <button data-p="2">2&times;2</button>
+        <button data-p="3" class="on">3&times;3</button>
+        <button data-p="4">4&times;4</button>
+        <button data-p="pyra">Pyraminx</button>
+        <button data-p="skewb">Skewb</button>
+        <button data-p="rem">Rem-Level</button>
+      </nav>
+      <button
+        class="themesw"
+        id="theme"
+        data-n="3"
+        role="switch"
+        aria-checked="false"
+        aria-label="Theme: light or dark"
+        title="Light / dark theme"
+      >
+        <span class="tk"
+          ><span class="sun-w"
+            ><svg viewBox="-15 -15 30 30" aria-hidden="true">
+              <defs>
+                <radialGradient id="sg" cx=".4" cy=".35" r=".8">
+                  <stop offset="0" stop-color="#fff2a8" />
+                  <stop offset=".55" stop-color="#ffc83a" />
+                  <stop offset="1" stop-color="#ff9514" />
+                </radialGradient>
+                <radialGradient id="sgl">
+                  <stop offset="0" stop-color="#ffd24d" stop-opacity=".6" />
+                  <stop offset="1" stop-color="#ffd24d" stop-opacity="0" />
+                </radialGradient>
+              </defs>
+              <circle class="glow" r="14" fill="url(#sgl)" />
+              <g class="rays" stroke="#ffb52e" stroke-linecap="round" fill="none">
+                <path stroke-width="1.8" d="M0-8.8V-11.8M0 8.8V11.8M-8.8 0H-11.8M8.8 0H11.8" />
+                <path
+                  stroke-width="1.5"
+                  d="M6.2-6.2L8.1-8.1M-6.2 6.2L-8.1 8.1M6.2 6.2L8.1 8.1M-6.2-6.2L-8.1-8.1"
+                />
+              </g>
+              <circle r="5.6" fill="url(#sg)" /></svg></span
+          ><span class="moon-w"
+            ><svg viewBox="-15 -15 30 30" aria-hidden="true">
+              <defs>
+                <linearGradient id="mg" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#fffbe6" />
+                  <stop offset="1" stop-color="#bfcbea" />
+                </linearGradient>
+                <mask id="mm">
+                  <rect x="-15" y="-15" width="30" height="30" fill="#fff" />
+                  <circle cx="4" cy="-3" r="6.2" fill="#000" />
+                </mask>
+              </defs>
+              <circle r="7.6" fill="url(#mg)" mask="url(#mm)" />
+              <g transform="translate(8.5 -8)">
+                <path class="star" fill="#dfe8ff" d="M0-2.4L.6-.6 2.4 0 .6.6 0 2.4-.6.6-2.4 0-.6-.6z" />
+              </g>
+              <g transform="translate(9 7)">
+                <path
+                  class="star s2"
+                  fill="#dfe8ff"
+                  d="M0-1.8L.45-.45 1.8 0 .45.45 0 1.8-.45.45-1.8 0-.45-.45z"
+                />
+              </g>
+              <g transform="translate(-9 8.5)">
+                <path class="star s3" fill="#dfe8ff" d="M0-1.5L.4-.4 1.5 0 .4.4 0 1.5-.4.4-1.5 0-.4-.4z" />
+              </g></svg></span></span
+        ><span class="knob"
+          ><span class="mc"
+            ><i class="t"></i><i class="b"></i><i class="f"></i><i class="k"></i><i class="r"></i
+            ><i class="l"></i></span
+        ></span>
+      </button>
+      <button class="cpill" id="cpill" aria-label="Accent colour" title="Accent colour">
+        <span class="cw"
+          ><span class="cc" id="cc"
+            ><i class="f"></i><i class="r"></i><i class="b"></i><i class="l"></i><i class="t"></i
+            ><i class="d"></i></span
+        ></span>
+      </button>
+      <div class="cpop" id="cpop" hidden></div>
+    </div>
+    <main>
+      <section id="tab-solver" class="tab on">
+        <h2 class="sec">Solver</h2>
+        <div class="top"><div class="seg" id="s-size"></div></div>
+        <div class="view">
+          <div class="netbox"><div id="s-net"></div></div>
+          <div class="stage" id="s-stage"></div>
+        </div>
+        <div class="low">
+          <div id="s-edit">
+            <div class="row" style="gap: 36px">
+              <div class="palette" id="s-pal"></div>
+              <div class="mvpad">
+                <div class="mvrow" id="s-mv1"></div>
+                <div class="mvrow" id="s-mv2"></div>
+                <div class="mvrow" id="s-mv3" hidden></div>
+                <div class="mvrow" id="s-mv4" hidden></div>
+                <div class="algrow">
+                  <input
+                    id="s-alg"
+                    class="inp grow"
+                    placeholder="Algorithm, e.g. F R2 U'"
+                    spellcheck="false"
+                    autocomplete="off"
+                  /><button class="btn sq" id="s-algok">OK</button>
+                </div>
+              </div>
+            </div>
+            <div class="row">
+              <button class="btn" id="s-blank">Clear</button>
+              <button class="btn" id="s-reset">Reset</button>
+              <button class="btn" id="s-scr">Scramble</button>
+              <button class="btn dis" id="s-undo">Undo</button>
+              <button class="btn primary" id="s-solve">Solve</button>
+            </div>
+          </div>
+          <div id="s-sol" hidden>
+            <div class="soltitle" id="s-soltitle"></div>
+            <div class="runnote" id="s-note" hidden></div>
+            <div class="chips" id="s-chips"></div>
+            <div id="s-player"></div>
+            <button class="btn primary" id="s-back">Back</button>
+          </div>
+          <div class="err" id="s-msg"></div>
+        </div>
+      </section>
+
+      <section id="tab-scrambler" class="tab">
+        <h2 class="sec">Play</h2>
+        <div class="top"><div class="seg" id="m-size"></div></div>
+        <div class="view">
+          <div class="netbox"><div id="m-net"></div></div>
+          <div class="stage" id="m-stage"></div>
+        </div>
+        <div class="low">
+          <div class="mvpad centered" id="m-pad"></div>
+          <div class="row" style="gap: 28px">
+            <button class="btn primary" id="m-go">Scramble</button>
+            <button class="btn" id="m-reset">Solved</button>
+            <button class="btn" id="m-send">To solver</button>
+          </div>
+          <div class="err" id="m-msg"></div>
+        </div>
+      </section>
+
+      <section id="tab-pyra" class="tab"></section>
+
+      <section id="tab-skewb" class="tab"></section>
+
+      <section id="timer" class="timer"></section>
+
+      <section id="tab-rem" class="tab">
+        <div class="rl" id="rl">
+          <div class="rl-hud" id="rl-hud">
+            <div class="rl-cell"><small>Level</small><b id="rl-lvl">1</b></div>
+            <div class="rl-cell"><small>Mistakes</small><b id="rl-mis">0 / 0</b></div>
+            <div class="rl-cell wide"><small>Time</small><b id="rl-time">0.000</b></div>
+            <button class="btn" id="rl-stop">Stop</button>
+          </div>
+          <div class="rl-boardwrap">
+            <div class="rl-board" id="rl-board"></div>
+            <button class="rl-center" id="rl-center" aria-label="Start"></button>
+          </div>
+          <div class="rl-msg" id="rl-msg"></div>
+          <div class="rl-set" id="rl-set">
+            <div class="grp">
+              <div class="lbl"><span>Colors</span><b id="rl-nv">4</b></div>
+              <input type="range" id="rl-n" min="2" max="10" value="4" />
+            </div>
+            <div class="grp">
+              <div class="lbl"><span>Speed</span><b id="rl-spv" class="w">0.60 s</b></div>
+              <input type="range" id="rl-sp" min="0.15" max="1.5" step="0.05" value="0.6" />
+            </div>
+            <div class="grp">
+              <div class="lbl"><span>Mistakes allowed</span><b id="rl-msv">0</b></div>
+              <input type="range" id="rl-ms" min="0" max="10" value="0" />
+            </div>
+            <div class="grp">
+              <div class="lbl"><span>Answer time</span><b id="rl-limv" class="w">Off</b></div>
+              <div class="rl-limrow">
+                <div class="seg" id="rl-limseg"></div>
+                <input type="range" id="rl-lim" min="1" max="30" value="5" disabled />
+              </div>
+            </div>
+            <div class="grp">
+              <div class="lbl"><span>Sound</span></div>
+              <div class="seg" id="rl-snd"></div>
+            </div>
+            <div class="grp rl-startgrp">
+              <button class="btn primary" id="rl-start">Start</button>
+              <div class="rl-best" id="rl-best"></div>
+            </div>
+          </div>
+          <div class="rl-over" id="rl-over"></div>
+        </div>
+      </section>
+    </main>
+
+    <script src="scripts.js"></script>
+  </body>
+</html>
